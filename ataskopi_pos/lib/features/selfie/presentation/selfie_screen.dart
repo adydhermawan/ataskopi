@@ -104,6 +104,17 @@ class _SelfieScreenState extends ConsumerState<SelfieScreen> with WidgetsBinding
   }
 
   Future<void> _openCamera() async {
+    // The Android camera plugin shares one camera session between all
+    // controllers, and disposing a controller unbinds that whole session. So
+    // the old controller must be gone before the new one opens; disposing it
+    // afterwards leaves the new camera black (seen switching to the back
+    // camera on a Samsung S10).
+    final previous = _camera;
+    if (previous != null) {
+      if (mounted) setState(() => _camera = null);
+      await previous.dispose();
+    }
+
     final camera = CameraController(
       _cameras[_cameraIndex],
       ResolutionPreset.high,
@@ -120,12 +131,10 @@ class _SelfieScreenState extends ConsumerState<SelfieScreen> with WidgetsBinding
       await camera.dispose();
       return;
     }
-    final previous = _camera;
     setState(() {
       _camera = camera;
       _error = null;
     });
-    await previous?.dispose();
   }
 
   void _fail(CameraException error) {
@@ -136,7 +145,7 @@ class _SelfieScreenState extends ConsumerState<SelfieScreen> with WidgetsBinding
   }
 
   Future<void> _switchCamera() async {
-    if (_cameras.length < 2 || _countdown != null) return;
+    if (_cameras.length < 2 || _countdown != null || _processing || _opening) return;
     _cameraIndex = (_cameraIndex + 1) % _cameras.length;
     await _open();
   }
