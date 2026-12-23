@@ -1,7 +1,7 @@
 # Implementation Plan: Aplikasi Kasir AtasKopi
 
-Terakhir diperbarui: 7 November 2026
-Status: Fase 0 menunggu tes di printer dan HP kasir.
+Terakhir diperbarui: 12 November 2026
+Status: Backend POS dan app kasir sudah live di prod sejak 12 November 2026. Sebagian fitur wajib belum dibuat (lihat bagian 2). Tes hardware (Fase 0) dan pilot di outlet belum punya hasil tercatat.
 
 ## 1. Tujuan
 
@@ -13,7 +13,41 @@ Aplikasi kasir Android untuk outlet yang ramai, dengan tiga target utama:
 
 Input suara hanya dikerjakan kalau lolos tes di outlet. Kalau malah menambah salah input, fitur ini tidak dibuat.
 
-## 2. Keputusan yang sudah final
+## 2. Status saat ini
+
+Hasil membandingkan plan ini dengan kode per 12 November 2026. Fitur yang tercatat "sudah ada" terbukti ada di kode, tetapi belum semuanya dites di outlet.
+
+### Sudah live
+
+- **Backend:** semua endpoint POS, model data baru, dan perbaikan backend di bagian 7, kecuali yang tercatat belum.
+- **App kasir** (`ataskopi_pos/`), versi release diinstal di S10, mengarah ke `https://ataskopi.dady.my.id`.
+- **Menu terbaru** sudah disinkronkan ke prod lewat `ataskopi_admin/scripts/sync-menu.ts`.
+
+### Belum dibuat
+
+| Fitur | Kondisi sekarang | Prioritas |
+|---|---|---|
+| Void dengan alasan | Endpoint ada, app belum punya tombol dan belum memanggilnya | Tinggi |
+| Refund dengan metode dan alasan | Endpoint ada, app belum memakai | Tinggi |
+| Tandai menu habis dari HP | Endpoint ada, app hanya menampilkan menu yang sudah habis | Tinggi |
+| Laporan ringkas di HP per metode bayar dan per kasir | Belum ada | Tinggi |
+| Voucher dan poin saat transaksi | Baru ada diskon manual berupa nominal | Sedang |
+| Form harga ShopeeFood dan Grab di admin | Tabel, API, dan app siap, tetapi harga belum bisa diisi. Tabel di prod masih kosong | Sedang |
+| Toggle auto-pause order online di admin | Aturan dan heartbeat POS sudah jalan, tetapi `posAutoPauseEnabled` tidak bisa dinyalakan dari mana pun | Sedang |
+| Halaman admin untuk shift, void, refund, dan audit log | Data tersimpan, belum ada tampilan | Sedang |
+| Tombol undo di alur utama | Belum ada | Rendah |
+| Pengingat pickup terjadwal | Jam ambil tampil di kartu order, tanpa pengingat | Rendah |
+| Bonus poin kalau customer tag IG | Belum ada, aturannya juga belum ditentukan | Rendah |
+
+### Baru sebagian
+
+| Fitur | Yang sudah | Yang kurang |
+|---|---|---|
+| Pencarian nama panggilan | Pencarian fuzzy, "kopsu" dan "kps" menemukan Kopsu Atas Aren | Daftar alias, misalnya "kopi susu" |
+| Status printer | Notifikasi saat print gagal dengan tombol print ulang | Indikator koneksi yang selalu terlihat |
+| Diskon | Diskon manual per order | Voucher dan poin |
+
+## 3. Keputusan yang sudah final
 
 | Topik | Keputusan |
 |---|---|
@@ -29,13 +63,13 @@ Input suara hanya dikerjakan kalau lolos tes di outlet. Kalau malah menambah sal
 | Otorisasi | Kasir boleh void, refund, dan diskon sendiri, tanpa PIN supervisor |
 | Rilis | Kasir dan selfie rilis bersamaan di HP yang sama |
 
-## 3. Arsitektur
+## 4. Arsitektur
 
-Buat app Flutter baru di `ataskopi_pos/`, terpisah dari app customer. Backend tetap `ataskopi_admin` dengan endpoint khusus POS.
+App Flutter terpisah di `ataskopi_pos/`. Backend tetap `ataskopi_admin` dengan endpoint khusus POS di `/api/pos/*`.
 
 ```text
 App POS (Flutter, S10)
-├── Database lokal: menu, order, antrian sync
+├── Database lokal: menu, keranjang, shift, order, antrian sync
 ├── Printer Bluetooth 58mm
 ├── Kamera selfie: foto tidak di-upload
 └── Sync ke backend
@@ -55,52 +89,54 @@ Alasan utama:
 
 Live board web tetap dipertahankan sebagai cadangan.
 
-## 4. Scope fitur
+## 5. Scope fitur
+
+Tanda: ✅ sudah ada, 🟡 sebagian, ⬜ belum.
 
 ### Wajib untuk rilis
 
 **Alur transaksi**
 
-- Grid menu satu layar, urut menu terlaris dengan posisi tetap selama shift
-- Tap sekali untuk menambah item dengan opsi default
-- Tahan tile untuk mengubah opsi, topping, dan catatan
-- Pencarian menu dengan nama panggilan, misalnya "kopsu" untuk Kopi Susu
-- Open bill: simpan order, tambah pesanan, bayar nanti
-- Pembayaran tunai dengan tombol Uang Pas, 50rb, dan 100rb
-- Pembayaran QRIS statis dengan konfirmasi manual oleh kasir
-- Split payment berdasarkan nominal, misalnya sebagian tunai dan sebagian QRIS
-- Struk belum lunas diberi tanda "BELUM LUNAS"
-- Cetak ulang struk
+- ✅ Grid menu satu layar, urut menu terlaris
+- ✅ Tap sekali untuk menambah item dengan opsi default
+- ✅ Tahan tile untuk mengubah opsi, topping, dan catatan
+- 🟡 Pencarian menu dengan nama panggilan: fuzzy sudah ada, alias belum
+- ✅ Open bill: "Bayar nanti" dan "Simpan, sisanya nanti"
+- ✅ Pembayaran tunai dengan tombol Uang Pas, 50rb, dan 100rb
+- ✅ Pembayaran QRIS statis dengan konfirmasi manual oleh kasir
+- ✅ Split payment berdasarkan nominal
+- ✅ Struk belum lunas diberi tanda "BELUM LUNAS"
+- ✅ Cetak ulang struk
 
 **Koreksi transaksi**
 
-- Void dengan alasan wajib
-- Refund dengan metode dan alasan wajib
-- Diskon manual, voucher, dan poin
-- Semua koreksi mencatat nama kasir dan waktu
+- ⬜ Void dengan alasan wajib
+- ⬜ Refund dengan metode dan alasan wajib
+- 🟡 Diskon manual sudah ada, voucher dan poin belum
+- 🟡 Koreksi mencatat kasir dan waktu di server, tetapi belum bisa dilakukan dari app
 
 **Operasional**
 
-- Login PIN per kasir
-- Buka dan tutup shift dengan modal awal, kas masuk-keluar, dan selisih kas
-- Laporan ringkas di HP: penjualan hari ini per metode bayar dan per kasir
-- Tandai menu habis per outlet
-- Indikator online/offline dan jumlah order belum sync
-- Status printer dan tombol print ulang
+- ✅ Login PIN per kasir
+- ✅ Buka dan tutup shift dengan modal awal, kas masuk-keluar, dan selisih kas
+- ⬜ Laporan ringkas di HP: penjualan hari ini per metode bayar dan per kasir
+- ⬜ Tandai menu habis per outlet dari HP
+- ✅ Indikator online/offline dan jumlah order belum sync
+- 🟡 Status printer: notifikasi gagal dan print ulang sudah ada, indikator koneksi belum
 
 **Order online dan kanal**
 
-- Tab Online dengan suara notifikasi dan badge
-- Antrian gabungan untuk order kasir dan order online
-- Pause Online per outlet
-- Input manual order ShopeeFood dan Grab dengan harga per kanal
+- ✅ Tab Online dengan suara, getar, dan badge
+- ✅ Antrian gabungan untuk order kasir dan order online
+- ✅ Pause Online per outlet
+- 🟡 Input manual order ShopeeFood dan Grab sudah ada, harga per kanal belum bisa diisi dari admin
 
 **Selfie**
 
-- Ambil foto dari HP kasir
-- Strip berisi foto, frame AtasKopi, nomor antrian, dan rincian order
-- Struk biasa kalau customer tidak mau foto
-- Mode rush untuk mematikan selfie saat outlet kewalahan
+- ✅ Ambil foto dari HP kasir
+- ✅ Strip berisi foto, frame AtasKopi, akun IG/TikTok, nomor antrian, dan rincian order
+- ✅ Struk biasa kalau customer tidak mau foto
+- ✅ Mode rush untuk mematikan selfie saat outlet kewalahan
 
 ### Di luar scope rilis pertama
 
@@ -112,17 +148,17 @@ Live board web tetap dipertahankan sebagai cadangan.
 - Stok potong otomatis per resep
 - Denah meja visual
 
-## 5. Aturan supaya input tetap cepat
+## 6. Aturan supaya input tetap cepat
 
-- Alur utama hanya **tap menu, bayar, selesai**.
-- Fitur tambahan disembunyikan di tahan-tile atau menu Lainnya.
-- Tidak ada dialog konfirmasi di alur utama, tetapi ada tombol undo beberapa detik.
-- Keranjang tersimpan otomatis kalau app crash atau HP mati.
-- Tombol Bayar anti double-tap, dan `clientOrderId` mencegah order tersimpan dua kali.
-- Tutup shift diblok kalau masih ada order belum sync.
+- ✅ Alur utama hanya **tap menu, bayar, selesai**.
+- ✅ Fitur tambahan disembunyikan di tahan-tile atau menu Lainnya.
+- ⬜ Tidak ada dialog konfirmasi di alur utama, tetapi ada tombol undo beberapa detik. Undo belum dibuat.
+- ✅ Keranjang tersimpan otomatis kalau app crash atau HP mati.
+- ✅ Tombol Bayar anti double-tap, dan `clientOrderId` mencegah order tersimpan dua kali.
+- ✅ Tutup shift diblok kalau masih ada order belum sync.
 - Update app dilakukan bertahap di luar jam operasional.
 
-## 6. Alur utama
+## 7. Alur utama
 
 ### Order walk-in
 
@@ -142,99 +178,99 @@ Live board web tetap dipertahankan sebagai cadangan.
 4. Tiket menampilkan meja untuk dine-in, jam ambil untuk pickup, atau alamat untuk delivery.
 5. Kasir mengubah status sampai selesai. Customer tetap mendapat notifikasi dan poin.
 
-Pickup terjadwal ditahan di daftar dan muncul sebagai pengingat menjelang jam ambil.
+Pickup terjadwal menampilkan jam ambil di kartu order. Pengingat menjelang jam ambil belum dibuat.
 
 ### Internet putus
 
 - Order walk-in tetap berjalan.
 - Order online tidak bisa masuk karena datang lewat server.
 - POS menampilkan banner merah yang jelas.
-- Outlet otomatis ditandai tutup untuk order online kalau POS lama tidak terhubung, supaya customer tidak membayar order yang tidak terlihat.
+- Outlet otomatis ditandai tutup untuk order online kalau POS lama tidak terhubung. **Belum aktif:** heartbeat dan aturannya sudah ada, tetapi `posAutoPauseEnabled` belum bisa dinyalakan dari admin.
 
-## 7. Pekerjaan backend
+## 8. Pekerjaan backend
 
 ### Masalah yang harus dibereskan
 
-| Masalah | Lokasi | Perbaikan |
-|---|---|---|
-| Order tercatat atas nama user login, sehingga poin bisa masuk ke kasir | `ataskopi_admin/app/api/orders/route.ts`, `ataskopi_admin/actions/orders.ts` | Pakai customer atau user walk-in sistem, dan lewati pemberian poin untuk walk-in |
-| Nomor order bisa dobel | `ataskopi_admin/app/api/orders/route.ts`, `ataskopi_admin/prisma/schema.prisma` | Tambah unique constraint dan penomoran atomik per outlet |
-| Status bayar selalu `pending` saat order dibuat | `ataskopi_admin/app/api/orders/route.ts` | Endpoint POS menerima status bayar dan rincian pembayaran |
-| Belum ada API update status | `ataskopi_admin/app/api/orders/[id]/route.ts` hanya punya GET | Pindahkan logika ke service bersama dan buka endpoint POS |
-| Aturan "harus lunas dulu" hanya ada di UI web | `ataskopi_admin/app/(dashboard)/orders/live/components/order-board.tsx` | Pindahkan ke server, dengan pengecualian order kasir yang boleh bayar belakangan |
-| Pengecekan izin di-comment pada update status dan pembayaran | `ataskopi_admin/actions/orders.ts` | Aktifkan pengecekan izin dan pastikan web tetap berjalan |
-| Nama status tidak konsisten: `on_delivery` dan `on_the_way` | `ataskopi_admin/actions/orders.ts`, `ataskopi_admin/app/api/orders/route.ts` | Satukan daftar status |
-| Menu habis per outlet tidak dicek saat order | `ataskopi_admin/app/api/orders/route.ts` | Cek `OutletProduct.isAvailable` |
-| Toggle mode order berlaku global | `OrderModeSetting` di `ataskopi_admin/prisma/schema.prisma` | Tambah pengaturan Pause Online per outlet |
-| Tabel `orders` belum punya index | `ataskopi_admin/prisma/schema.prisma` | Tambah index outlet, status, dan waktu update |
-| `/api/upload` tidak mengecek auth di route-nya dan menghasilkan URL publik | `ataskopi_admin/app/api/upload/route.ts` | Jangan dipakai untuk selfie, dan tambahkan auth |
+| Masalah | Status |
+|---|---|
+| Order tercatat atas nama user login, sehingga poin bisa masuk ke kasir | ✅ Order walk-in memakai user sistem `walk-in` |
+| Nomor order bisa dobel | 🟡 Penomoran atomik lewat `order_counters` sudah jalan. Unique constraint di `orders.order_number` belum ada |
+| Status bayar selalu `pending` saat order dibuat | ✅ POS mengirim pembayaran saat sync |
+| Belum ada API update status | ✅ `PATCH /api/pos/orders/:id/status` lewat service bersama |
+| Aturan "harus lunas dulu" hanya ada di UI web | ✅ Dipindah ke server; order kasir boleh bayar belakangan |
+| Pengecekan izin di-comment di `actions/orders.ts` | 🟡 Update status dan pembayaran sudah dicek. Izin lihat order (baris 10) masih di-comment |
+| Nama status tidak konsisten: `on_delivery` dan `on_the_way` | ✅ Disatukan di `lib/order-status.ts` |
+| Menu habis per outlet tidak dicek saat order | ✅ `OutletProduct.isAvailable` dicek di `/api/orders` |
+| Toggle mode order berlaku global | ✅ Pause Online per outlet (`outlets.online_orders_paused`) |
+| Tabel `orders` belum punya index | ✅ Index outlet + status dan outlet + waktu update |
+| `/api/upload` tidak mengecek auth dan menghasilkan URL publik | ⬜ Belum ada auth. Selfie tidak memakai endpoint ini |
 
-### Perubahan data
+### Perubahan data (sudah di prod)
 
-Nama di bawah masih usulan dan bisa berubah saat implementasi.
+**Tambahan pada `Order`:** `source`, `channel`, `clientOrderId` (unik), `queueNumber`, `cashierId`, `shiftId`, `posRevision`, serta kolom void (`voidedAt`, `voidedBy`, `voidReason`).
 
-**Tambahan pada `Order`:**
+**Tambahan pada `Outlet`:** `onlineOrdersPaused`, `posAutoPauseEnabled`, `posLastSeenAt`.
 
-- `source`: `pos` atau `customer_app`
-- `channel`: `walk_in`, `shopeefood`, atau `grab`
-- `clientOrderId`: unik, untuk sync yang aman diulang
-- `queueNumber`: nomor antrian yang tampil di struk
-- `cashierId` dan `shiftId`
-- Kolom void: waktu, kasir, dan alasan
-
-**Model baru:**
-
-- `OrderPayment`: satu order bisa punya beberapa pembayaran
-- `OrderRefund`: nominal, metode, kasir, dan alasan
-- `Shift`: buka-tutup, modal awal, kas seharusnya, dan kas aktual
-- `ShiftCashMovement`: kas masuk dan keluar selama shift
-- `ProductChannelPrice`: harga produk per kanal
-- `AuditLog`: void, refund, diskon, dan perubahan penting lain
+**Model baru:** `OrderPayment`, `OrderRefund`, `Shift`, `ShiftCashMovement`, `ProductChannelPrice`, `OrderCounter`, `AuditLog`.
 
 ### Endpoint POS
 
-| Endpoint | Fungsi |
-|---|---|
-| `GET /api/pos/catalog` | Menu, opsi, harga kanal, dan status habis |
-| `POST /api/pos/orders/sync` | Kirim order baru dan perubahan, aman diulang |
-| `GET /api/pos/inbox?since=` | Ambil perubahan order online terbaru |
-| `PATCH /api/pos/orders/:id/status` | Ubah status order lewat service bersama |
-| `POST /api/pos/orders/:id/payments` | Catat pembayaran |
-| `POST /api/pos/orders/:id/void` | Void order |
-| `POST /api/pos/orders/:id/refund` | Refund order |
-| `POST /api/pos/shifts` dan `PATCH /api/pos/shifts/:id` | Buka dan tutup shift |
+| Endpoint | Fungsi | Dipakai app |
+|---|---|---|
+| `GET /api/pos/catalog` | Menu, opsi, harga kanal, status habis, dan heartbeat POS | ✅ |
+| `POST /api/pos/orders/sync` | Kirim order baru dan perubahan, aman diulang | ✅ |
+| `GET /api/pos/inbox?since=` | Perubahan order online terbaru, polling 5 detik | ✅ |
+| `PATCH /api/pos/orders/:id/status` | Ubah status order | ✅ |
+| `POST /api/pos/orders/:id/payments` | Catat pembayaran | ✅ |
+| `POST /api/pos/shifts`, `PATCH /api/pos/shifts/:id` | Buka dan tutup shift | ✅ |
+| `POST /api/pos/shifts/:id/cash-movements` | Kas masuk dan keluar | ✅ |
+| `PATCH /api/pos/outlet/online` | Pause Online | ✅ |
+| `POST /api/pos/orders/:id/void` | Void order | ⬜ |
+| `POST /api/pos/orders/:id/refund` | Refund order | ⬜ |
+| `PATCH /api/pos/products/:id/availability` | Tandai menu habis | ⬜ |
+| `GET /api/pos/customers` | Cari customer | ⬜ |
 
-Inbox memakai polling ringan tiap 5 detik. Supabase Realtime belum dipakai supaya data order tidak terbuka ke HP lewat aturan akses yang salah.
+Supabase Realtime belum dipakai supaya data order tidak terbuka ke HP lewat aturan akses yang salah.
 
 Kalau web dan POS menerima order yang sama, server hanya menerima update pertama. Tiket hanya di-print oleh perangkat yang berhasil.
 
-## 8. Selfie
+### Aturan deploy schema
+
+Build Vercel menjalankan `prisma db push` **tanpa** `--accept-data-loss`, dan ini disengaja. Perubahan schema yang memicu peringatan Prisma, misalnya unique index baru pada tabel berisi data, akan membuat build gagal. Langkahnya:
+
+1. Backup DB prod.
+2. Buat SQL dengan `prisma migrate diff --from-url <prod> --to-schema-datamodel prisma/schema.prisma --script`.
+3. Pastikan SQL-nya hanya menambah, lalu jalankan dalam satu transaksi (`psql -1 -v ON_ERROR_STOP=1`).
+4. Deploy. `db push` akan menemukan schema sudah sesuai.
+
+Unique constraint `orders.order_number` nanti perlu lewat langkah ini, setelah dipastikan tidak ada nomor dobel di data lama.
+
+## 9. Selfie
 
 ### Alur
 
 Selfie tidak menahan produksi. Tiket bar keluar lebih dulu, sehingga minuman sudah dibuat saat customer berfoto.
 
-### Teknis
+### Teknis (sudah dibuat)
 
 - Lebar foto 384 dot untuk kertas 58mm
-- Foto dipotong dekat ke wajah
-- Foto diubah ke hitam-putih dengan dithering
-- Pengiriman ke printer dibagi per potongan supaya printer murah tidak kehilangan data
-- Strip dikirim lewat antrian print yang sama dengan tiket dan struk
+- Foto diubah ke hitam-putih dengan dithering Atkinson
+- Strip dikirim lewat antrian print yang sama dengan tiket dan struk, dengan jeda sobek antar-cetakan
+- Ketahanan printer murah saat menerima gambar besar perlu dibuktikan di tes Fase 0
 
-### Privasi
+### Privasi (sudah dibuat)
 
 - Foto hanya dibuat kalau customer setuju.
-- Foto diproses di HP, di-print, lalu dihapus.
+- Foto diproses di HP, di-print, lalu file-nya dihapus.
 - Foto tidak di-upload ke server.
 
 ### Supaya diposting
 
-- Frame dengan handle IG
-- Caption lucu acak
-- Bonus poin kalau customer tag outlet, dengan aturan yang ditentukan sebelum rilis
+- ✅ Frame dengan akun IG/TikTok
+- ⬜ Caption lucu acak
+- ⬜ Bonus poin kalau customer tag outlet, dengan aturan yang ditentukan sebelum rilis
 
-## 9. Voice
+## 10. Voice
 
 Voice tidak masuk build utama sampai lolos tes.
 
@@ -247,19 +283,23 @@ Voice tidak masuk build utama sampai lolos tes.
 
 Kalau lolos, voice hanya mengisi keranjang dan tidak boleh otomatis membayar.
 
-## 10. Tahapan development
+## 11. Tahapan development
 
-Estimasi untuk satu orang, dan masih kasar.
+| Fase | Pekerjaan | Status |
+|---|---|---|
+| **0. Tes hardware** | Tes `ataskopi_pos_spike` di S10 dan printer | Hasil belum tercatat |
+| **1. Backend POS** | Perbaikan bagian 8, model data, endpoint, dan tes | Selesai dan live, sisa unique nomor order, auth upload, dan izin lihat order |
+| **2. App kasir** | Semua fitur wajib selain selfie | Sebagian besar selesai, sisa daftar di bagian 2 |
+| **3. Selfie** | Kamera, frame, strip, mode rush, dan antrian print | Selesai di kode, belum dites di outlet |
+| **4. Pilot dan rilis** | Jam sepi, lalu jam ramai, dengan cara lama sebagai cadangan | Belum mulai |
 
-| Fase | Pekerjaan | Estimasi | Lanjut kalau |
-|---|---|---|---|
-| **0. Tes hardware** | Tes `ataskopi_pos_spike` di S10 dan printer | 2–3 hari | Lolos kriteria di bawah |
-| **1. Backend POS** | Perbaikan bagian 7, model data, endpoint, dan tes | 9–13 hari | Poin tidak masuk ke kasir, laporan tidak dobel, sync aman diulang |
-| **2. App kasir** | Semua fitur wajib selain selfie | 4–5,5 minggu | Target di bawah 15 detik tercapai |
-| **3. Selfie** | Kamera, frame, strip, mode rush, dan antrian print | 1–2 minggu | Strip tidak menahan operasional |
-| **4. Pilot dan rilis** | Jam sepi, lalu jam ramai, dengan cara lama sebagai cadangan | 1 minggu | Satu minggu tanpa order hilang atau selisih kas |
+### Urutan kerja berikutnya
 
-Total sekitar **8–12 minggu kerja**. Tes voice dilakukan setelah rilis stabil.
+1. **Fitur kasir harian:** void, refund, tandai menu habis, dan laporan harian di HP. Backend untuk empat fitur ini sudah siap, kecuali laporan.
+2. **Admin:** form harga ShopeeFood/Grab, toggle auto-pause, dan halaman shift/void/refund.
+3. **Tes Fase 0** di S10 dan printer, lalu catat hasilnya di bagian 13.
+4. **Pilot:** jam sepi dulu, lalu jam ramai.
+5. **Sisanya:** voucher dan poin, undo, alias menu, indikator printer, pengingat pickup, unique nomor order, dan auth upload.
 
 ### Kriteria lolos Fase 0
 
@@ -273,21 +313,29 @@ Kalau gagal, opsinya:
 2. Matikan foto saat ramai lewat mode rush.
 3. Tambah printer khusus foto.
 
-## 11. Risiko utama
+### Kriteria lolos pilot
+
+Satu minggu tanpa order hilang atau selisih kas.
+
+## 12. Risiko utama
 
 | Risiko | Mitigasi |
 |---|---|
 | Satu printer 58mm menjadi bottleneck | Ukur di Fase 0, tiket bar diprioritaskan, dan mode rush tersedia |
-| Baterai atau koneksi printer putus saat ramai | Status printer, print ulang, dan charger selalu terpasang saat shift |
+| Baterai atau koneksi printer putus saat ramai | Notifikasi gagal dan print ulang sudah ada. Indikator koneksi belum. Charger selalu terpasang saat shift |
 | QRIS statis rawan bukti bayar palsu | Kasir mengecek notifikasi masuk, bukan hanya layar customer |
 | Selisih POS dan dashboard | Laporan memakai data order yang sama, dan shift tidak bisa ditutup sebelum sync selesai |
 | Order hilang saat offline | Order tersimpan lokal dan `clientOrderId` membuat sync aman diulang |
-| Order online tidak terlihat saat POS offline | Banner offline dan outlet otomatis tutup untuk order online |
+| Order online tidak terlihat saat POS offline | Banner offline sudah ada. Auto-pause belum aktif sampai toggle admin dibuat |
+| Kasir salah input tanpa bisa koreksi | Void dan refund belum ada di app. Sementara koreksi dilakukan lewat admin web |
+| Schema baru menggagalkan deploy | Ikuti aturan deploy schema di bagian 8 |
 
-## 12. Yang masih perlu dipastikan
+## 13. Yang masih perlu dipastikan
 
-- [ ] Hasil tes Fase 0: waktu print, kualitas foto, dan setting chunk
-- [ ] Setting `taxEnabled` di admin sudah nonaktif. Default database aktif, dan kode order memakai 11% saat aktif
+- [ ] Hasil tes Fase 0: waktu print, kualitas foto, dan stabilitas printer
+- [ ] Setting `taxEnabled` di admin prod sudah nonaktif. Default database aktif, dan kode order memakai 11% saat aktif
 - [ ] Order ojol dicatat sebagai nilai kotor atau bersih setelah komisi
+- [ ] Harga ShopeeFood dan Grab per produk
 - [ ] Definisi final "kasir bisa menentukan": saat ini berarti kasir boleh void, refund, dan diskon tanpa persetujuan orang lain
-- [ ] Desain frame, caption, dan aturan bonus poin tag IG
+- [ ] Akun kasir di prod perlu dihubungkan ke outlet atau tidak. Saat ini `outlet_id` kosong dan tetap jalan karena hanya ada satu outlet
+- [ ] Desain caption dan aturan bonus poin tag IG
