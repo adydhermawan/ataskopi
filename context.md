@@ -11,7 +11,7 @@
 ---
 ## 🎯 0. Project Url 
 local development (tunnel via cloudflare)
-[dev](https://devataskopi.dadi.web.id/)
+[dev](https://devataskopi.dady.my.id/)
 
 
 
@@ -728,13 +728,13 @@ Contoh: 0001130126-001
 **Environment Variables:**
 ```env
 # Flutter .env (api_config.dart)
-API_BASE_URL=https://devataskopi.dadi.web.id
+API_BASE_URL=https://devataskopi.dady.my.id
 
 # Next.js .env.local
-NEXT_PUBLIC_API_URL=https://devataskopi.dadi.web.id
+NEXT_PUBLIC_API_URL=https://devataskopi.dady.my.id
 
 # Local Docker Supabase API (For direct local DB/Auth testing)
-# URL: https://apidevataskopi.dadi.web.id
+# URL: https://apidevataskopi.dady.my.id
 ```
 
 **CRITICAL RULES:**

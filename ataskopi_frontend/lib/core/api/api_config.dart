@@ -8,8 +8,8 @@ class ApiConfig {
   // Production: Use production domain
   static const bool isProduction = true;
 
-  static const String _devBaseUrl = 'https://devataskopi.dadi.web.id'; // Local Network IP with domain tunnel
-  static const String _prodBaseUrl = 'https://ataskopi.dadi.web.id';
+  static const String _devBaseUrl = 'https://devataskopi.dady.my.id'; // Local Network IP with domain tunnel
+  static const String _prodBaseUrl = 'https://ataskopi.dady.my.id';
 
   static String get baseUrl => isProduction ? _prodBaseUrl : _devBaseUrl;
   

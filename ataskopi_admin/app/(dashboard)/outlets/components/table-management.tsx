@@ -46,11 +46,11 @@ export function TableManagement({ outletId, initialTables }: TableManagementProp
     // For simplicity, we auto-generate QR code content as a URL or unique ID
     // In production, this might link to the customer app with outlet/table params
     // Generate a full URL that the PWA/App can intercept or the browser can open
-    // Format: https://devappataskopi.dadi.web.id/?qr=ATASKOPI-TABLE-[NUMBER]-[OUTLET_ID]
+    // Format: https://devappataskopi.dady.my.id/?qr=ATASKOPI-TABLE-[NUMBER]-[OUTLET_ID]
     // The "ATASKOPI-TABLE" prefix is kept for backward compatibility if needed, 
     // but effectively the whole string is passed in the ?qr= parameter.
     const generateQrCode = (num: string) =>
-        `https://devappataskopi.dadi.web.id/?qr=ATASKOPI-TABLE-${num}-${outletId}`;
+        `https://devappataskopi.dady.my.id/?qr=ATASKOPI-TABLE-${num}-${outletId}`;
 
     async function onAdd() {
         if (!tableNumber) return;

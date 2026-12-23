@@ -348,7 +348,7 @@ export default function LandingPageClient() {
                 <div className="bg-white/5 p-6 rounded-2xl border border-white/10 backdrop-blur-sm max-w-sm mt-8 hidden lg:flex items-center gap-6">
                   <div className="bg-white p-2 rounded-xl shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://app-ataskopi.dadi.web.id" alt="QR Code Web App" className="w-20 h-20 object-contain" />
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://app-ataskopi.dady.my.id" alt="QR Code Web App" className="w-20 h-20 object-contain" />
                   </div>
                   <div>
                     <p className="text-sm font-bold text-white mb-2">Scan untuk coba di HP</p>
@@ -367,7 +367,7 @@ export default function LandingPageClient() {
 
                   {/* Iframe */}
                   <iframe
-                    src="https://app-ataskopi.dadi.web.id"
+                    src="https://app-ataskopi.dady.my.id"
                     className="w-full h-full border-0 bg-white"
                     title="App Demo"
                   />

@@ -18,12 +18,12 @@ export const metadata: Metadata = {
     "sistem kasir online"
   ],
   alternates: {
-    canonical: "https://admin.ataskopi.dadi.web.id",
+    canonical: "https://admin.ataskopi.dady.my.id",
   },
   openGraph: {
     title: "AtasKopi for Business - Sistem POS & Laporan Keuangan Coffee Shop",
     description: "Tingkatkan efisiensi coffee shop Anda dengan platform kasir dan akuntansi digital terbaik. Coba live demo gratis sekarang!",
-    url: "https://admin.ataskopi.dadi.web.id",
+    url: "https://admin.ataskopi.dady.my.id",
     siteName: "AtasKopi",
     images: [
       {

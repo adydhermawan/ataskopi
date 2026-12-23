@@ -13,6 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         '/static/'
       ],
     },
-    sitemap: 'https://admin.ataskopi.dadi.web.id/sitemap.xml',
+    sitemap: 'https://admin.ataskopi.dady.my.id/sitemap.xml',
   };
 }

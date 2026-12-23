@@ -5,8 +5,8 @@ AtasKopi is a comprehensive, integrated digital ecosystem designed for modern co
 Built with a modern and portable **Own API** architecture, it allows for free deployment on Vercel/Supabase for startups, or seamless migration to private VPS for total data control.
 
 🚀 **Status:** Production Ready v1.0
-🌍 **Live Demo:** [ataskopi.dadi.web.id](https://ataskopi.dadi.web.id)
-📱 **Android APK:** [Download Latest APK](https://ataskopi.dadi.web.id/download/ataskopi-v1.apk) 
+🌍 **Live Demo:** [ataskopi.dady.my.id](https://ataskopi.dady.my.id)
+📱 **Android APK:** [Download Latest APK](https://ataskopi.dady.my.id/download/ataskopi-v1.apk) 
 ---
 
 ## 🏗️ Architecture Overview
@@ -145,7 +145,7 @@ Ready for serverless deployment:
     - `NEXT_PUBLIC_SUPABASE_URL`: From Supabase API settings.
     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: From Supabase API settings.
     - `NEXTAUTH_SECRET`: Generate a random string.
-    - `NEXTAUTH_URL`: Your production URL (e.g., `https://ataskopi.dadi.web.id`).
+    - `NEXTAUTH_URL`: Your production URL (e.g., `https://ataskopi.dady.my.id`).
 6.  Click **Deploy**.
 
 ### 3. Initialize Database
