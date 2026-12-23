@@ -11,6 +11,7 @@ import '../../../core/utils/format.dart';
 import '../../printer/data/receipt.dart';
 import '../../selfie/presentation/selfie_settings_section.dart';
 import '../../shift/presentation/close_shift_screen.dart';
+import '../../update/presentation/update_banner.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -123,6 +124,20 @@ class MoreScreen extends ConsumerWidget {
           buildTicket(number: 'TES', heading: 'Printer siap', lines: const [], time: DateTime.now()),
         );
     if (context.mounted) _toast(context, printed ? 'Tes print berhasil' : 'Printer tidak merespons');
+  }
+
+  Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
+    final checked = await ref.read(updateProvider.notifier).check();
+    if (!context.mounted) return;
+    final release = ref.read(updateProvider).release;
+    _toast(
+      context,
+      !checked
+          ? 'Belum bisa cek versi. Coba lagi saat online.'
+          : release == null
+              ? 'Sudah versi terbaru'
+              : 'Versi ${release.versionName} tersedia, tap Update di atas',
+    );
   }
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
@@ -240,6 +255,15 @@ class MoreScreen extends ConsumerWidget {
             subtitle: Text(mac ?? 'Belum dipilih'),
             trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AtasColors.inkFaint),
             onTap: () => _pickPrinter(context, ref),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SurfaceCard(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: const TileIcon(LucideIcons.download),
+            title: const Text('Cek update aplikasi'),
+            onTap: () => _checkUpdate(context, ref),
           ),
         ),
         const SectionLabel('Selfie'),

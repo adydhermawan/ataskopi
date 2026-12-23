@@ -9,6 +9,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/brand.dart';
 import '../../../core/ui/atas_ui.dart';
 import '../../../core/utils/format.dart';
+import '../../update/presentation/update_banner.dart';
 import '../data/local_shift.dart';
 
 class OpenShiftScreen extends ConsumerStatefulWidget {
@@ -127,6 +128,7 @@ class _OpenShiftScreenState extends ConsumerState<OpenShiftScreen> {
               ),
             ),
             const SizedBox(height: 24),
+            const UpdateBanner(),
             Glass(
               radius: AtasRadius.xl,
               opacity: 0.66,

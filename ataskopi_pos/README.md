@@ -22,6 +22,26 @@ flutter run --profile --dart-define=API_BASE_URL=http://192.168.1.16:3000
 
 Release builds need an `https` URL; plain `http` is only allowed in debug and profile.
 
+## Release and updates
+
+Phones update themselves from the latest GitHub release: a banner appears, the
+cashier taps **Update**, then confirms in the Android installer. Local data stays.
+
+One-time setup on the build computer, in `android/key.properties` (not committed).
+Point it at the key that signed the APK already on the phones; for builds made
+so far that is the debug keystore of the computer that built them. Back that file
+up: without it, phones have to uninstall before they can take a new version.
+
+```properties
+storeFile=/Users/<you>/.android/debug.keystore
+storePassword=android
+keyAlias=androiddebugkey
+keyPassword=android
+```
+
+For each release: raise `version:` in `pubspec.yaml`, commit, push, then run
+`../scripts/release-pos.sh` (needs `gh auth login`).
+
 ## Tests
 
 ```bash

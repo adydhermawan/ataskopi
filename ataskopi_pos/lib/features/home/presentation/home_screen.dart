@@ -11,6 +11,7 @@ import '../../online/presentation/online_screen.dart';
 import '../../queue/presentation/queue_screen.dart';
 import '../../sale/presentation/sell_screen.dart';
 import '../../settings/presentation/more_screen.dart';
+import '../../update/presentation/update_banner.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -58,6 +59,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               const _Header(),
               const StatusBanner(),
+              const UpdateBanner(),
               Expanded(
                 child: IndexedStack(
                   index: tab,

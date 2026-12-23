@@ -7,6 +7,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/atas_ui.dart';
+import '../../update/presentation/update_banner.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   /// [relogin] is shown over the app when the saved session has expired.
@@ -87,6 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 14),
                     const Center(child: TonePill('Aplikasi Kasir', tone: Tone.blue, icon: LucideIcons.layoutGrid)),
                     const SizedBox(height: 28),
+                    const UpdateBanner(),
                     Glass(
                       radius: AtasRadius.xl,
                       opacity: 0.66,
