@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
+import { getCurrentUser, hasRole } from '@/lib/auth-utils';
 
 // Initialize Supabase Client (Keys can be sourced from Vercel env or local .env)
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -8,8 +9,23 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PU
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
+// /api/ is public in middleware, so this route has to check the session itself
+async function rejectUnlessStaff() {
+    const user = await getCurrentUser();
+    if (!user) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (!hasRole(user, ['admin', 'owner'])) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+    return null;
+}
+
 export async function POST(req: NextRequest) {
     try {
+        const rejected = await rejectUnlessStaff();
+        if (rejected) return rejected;
+
         if (!supabaseUrl || !supabaseKey) {
             console.error('Supabase credentials missing in env');
             return NextResponse.json({ error: 'Supabase credentials missing' }, { status: 500 });
@@ -62,6 +78,9 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
     try {
+        const rejected = await rejectUnlessStaff();
+        if (rejected) return rejected;
+
         if (!supabaseUrl || !supabaseKey) {
             return NextResponse.json({ error: 'Supabase credentials missing' }, { status: 500 });
         }
